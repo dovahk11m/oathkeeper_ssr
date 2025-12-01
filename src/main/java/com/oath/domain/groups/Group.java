@@ -1,15 +1,25 @@
 package com.oath.domain.groups;
 
-import com.oath.domain.groups.dto.GroupCreateRequest;
-import com.oath.domain.plan.domain.Plan;
-import jakarta.persistence.*;
-import lombok.*;
-import org.hibernate.annotations.ColumnDefault;
-
 import java.time.LocalDateTime;
+import org.hibernate.annotations.ColumnDefault;
+import com.oath.domain.plan.domain.Plan;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
-@Table(name = "group_tb") // 테이블 이름 컨벤션 통일
+@Table(name = "group_tb")
 @Getter
 @NoArgsConstructor
 @ToString
@@ -64,21 +74,9 @@ public class Group {
 
     private LocalDateTime summaryLastUpdatedAt;
 
-
-    /**
-     * DTO로부터 새로운 Group 엔티티를 생성하는 정적 팩토리 메서드입니다.
-     * @param request 그룹 생성 요청 DTO
-     * @return 생성된 Group 엔티티
-     */
-    public static Group from(GroupCreateRequest request) {
-        return Group.builder()
-                .name(request.getGroupName())
-                .createdAt(LocalDateTime.now())
-                .build();
-    }
-
     /**
      * 완료된 Plan의 통계를 그룹 통계에 누적합니다.
+     * 
      * @param completedPlan 완료된 Plan 엔티티
      */
     public void addPlanStatistics(Plan completedPlan) {
@@ -91,6 +89,7 @@ public class Group {
 
     /**
      * AI 요약 결과를 업데이트합니다.
+     * 
      * @param summary AI가 생성한 요약 내용
      * @param status 요약 상태 (PENDING, COMPLETED, FAILED)
      */

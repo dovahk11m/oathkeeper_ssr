@@ -1,15 +1,22 @@
 package com.oath.domain.members.domain;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
-import com.oath.domain.members.OathkeeperRank;
-import com.oath.domain.terms.MemberAgreedTerm;
-import jakarta.persistence.*;
-import lombok.*;
-
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
+import com.oath.domain.members.OathkeeperRank;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "members_tb")
@@ -17,7 +24,6 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString(exclude = "agreedTerms") // 순환 참조 방지
 @Builder
 public class Member {
 
@@ -49,7 +55,6 @@ public class Member {
 
     private String socialId;
 
-
     private String defaultAddress; // 기본 주소
     private Double defaultLat; // 기본 위도
     private Double defaultLng; // 기본 경도
@@ -75,15 +80,13 @@ public class Member {
     private String emailVerificationToken;
     private LocalDateTime emailVerificationTokenExpiry;
 
-    @OneToMany(mappedBy = "member", cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    @JsonManagedReference // 순환 참조 부모(정상 직렬화)
-    private List<MemberAgreedTerm> agreedTerms = new ArrayList<>();
-
     public void updateInfo(String username, String profileImageUrl, String defaultAddress) {
-        if (username != null) this.username = username;
-        if (profileImageUrl != null) this.profileImageUrl = profileImageUrl;
-        if (defaultAddress != null) this.defaultAddress = defaultAddress;
+        if (username != null)
+            this.username = username;
+        if (profileImageUrl != null)
+            this.profileImageUrl = profileImageUrl;
+        if (defaultAddress != null)
+            this.defaultAddress = defaultAddress;
     }
 
     public void updatePassword(String encodedPassword) {

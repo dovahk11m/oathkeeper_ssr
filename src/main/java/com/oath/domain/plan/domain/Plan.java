@@ -1,23 +1,34 @@
 package com.oath.domain.plan.domain;
 
-import com.oath.domain.groups.Group;
-import com.oath.domain.members.domain.Member;
-import com.oath.domain.place_tag_plan.plan_tag.PlanTag;
-import com.oath.domain.plan.Status;
-import com.oath.domain.plan.SummaryStatus; // SummaryStatus import
-import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.geo.Point;
-
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import com.oath.domain.groups.Group;
+import com.oath.domain.members.domain.Member;
+import com.oath.domain.plan.Status;
+import com.oath.domain.plan.SummaryStatus;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "plan_tb")
@@ -34,7 +45,7 @@ public class Plan {
     private Member creatorMember;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "group_id") // nullable = false 제거
+    @JoinColumn(name = "group_id")
     private Group group;
 
     @Column(name = "title", nullable = false)
@@ -82,16 +93,11 @@ public class Plan {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "summary_status", nullable = false)
-    // @Builder.Default // 이 줄을 제거합니다.
     private SummaryStatus summaryStatus = SummaryStatus.NONE;
 
     // 참가자 목록
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private final List<Participant> participants = new ArrayList<>();
-
-    // 태그 목록 - 중간 테이블(PlanTag)을 통해 N:N 관계 설정
-    @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
-    private final List<PlanTag> planTags = new ArrayList<>();
 
     @Column(name = "created_at", nullable = false)
     @CreationTimestamp
@@ -105,8 +111,9 @@ public class Plan {
     private LocalDateTime completedAt;
 
     @Builder
-    public Plan(Member creatorMember, Group group, String title, LocalDateTime planDatetime, Status status, Long lateFineAmount,
-                String placeName, Double placeLatitude, Double placeLongitude) {
+    public Plan(Member creatorMember, Group group, String title, LocalDateTime planDatetime,
+            Status status, Long lateFineAmount, String placeName, Double placeLatitude,
+            Double placeLongitude) {
         this.creatorMember = creatorMember;
         this.group = group;
         this.title = title;
@@ -119,9 +126,12 @@ public class Plan {
     }
 
     public void update(String title, LocalDateTime planDatetime, Status status) {
-        if (title != null) this.title = title;
-        if (planDatetime != null) this.planDatetime = planDatetime;
-        if (status != null) this.status = status;
+        if (title != null)
+            this.title = title;
+        if (planDatetime != null)
+            this.planDatetime = planDatetime;
+        if (status != null)
+            this.status = status;
     }
 
     public void confirmPlace(String placeName, Point location) {
@@ -130,7 +140,7 @@ public class Plan {
             this.placeLatitude = null;
             this.placeLongitude = null;
         } else {
-            //x=위도 y=경도
+            // x=위도 y=경도
             this.placeLatitude = location.getY();
             this.placeLongitude = location.getX();
         }
@@ -147,7 +157,8 @@ public class Plan {
         return this.status == Status.COMPLETED && this.completedAt != null;
     }
 
-    public void updateStatistics(Integer totalLateMinutes, Integer totalOnTimeArrivals, Double totalTravelDistance, Integer totalTravelTime) {
+    public void updateStatistics(Integer totalLateMinutes, Integer totalOnTimeArrivals,
+            Double totalTravelDistance, Integer totalTravelTime) {
         this.totalLateMinutes = totalLateMinutes;
         this.totalOnTimeArrivals = totalOnTimeArrivals;
         this.totalTravelDistance = totalTravelDistance;
@@ -165,7 +176,8 @@ public class Plan {
     // 계산/조회 편의용: DB의 위도/경도를 Spring Data Point로 변환
     @Transient
     public Point getPlaceLocation() {
-        if (placeLatitude == null || placeLongitude == null) return null;
+        if (placeLatitude == null || placeLongitude == null)
+            return null;
         return new Point(placeLongitude, placeLatitude);
     }
 
@@ -175,7 +187,7 @@ public class Plan {
 
     public enum Option {
         TOTAL, // 한명이 희생
-        EQUAL  // 동등
+        EQUAL // 동등
     }
 
 }
