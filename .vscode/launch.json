@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Spring Boot (Gradle Run)",
+      "request": "launch",
+      "mainClass": "com.oath.OathApplication",
+      "projectName": "oath",
+
+      "envFile": "${workspaceFolder}/.env",
+      "vmArgs": "-Dfile.encoding=UTF-8 -Dconsole.encoding=UTF-8"
+    }
+  ]
+}
