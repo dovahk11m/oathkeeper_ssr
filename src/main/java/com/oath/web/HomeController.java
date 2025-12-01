@@ -1,13 +1,24 @@
 package com.oath.web;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class HomeController {
 
     @GetMapping("/")
-    public String home() {
+    public String home(HttpSession session, Model model) {
+        Long memberId = (Long) session.getAttribute("memberId");
+
+        if (memberId == null) {
+            return "redirect:/login";
+        }
+
+        String memberName = (String) session.getAttribute("memberName");
+        model.addAttribute("memberName", memberName);
+
         return "index";
     }
 }

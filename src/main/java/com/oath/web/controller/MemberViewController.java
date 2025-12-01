@@ -1,0 +1,85 @@
+package com.oath.web.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import com.oath.domain.members.domain.Member;
+import com.oath.domain.members.service.MemberService;
+import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Controller
+@RequiredArgsConstructor
+@Slf4j
+public class MemberViewController {
+    private final MemberService memberService;
+
+    /**
+     * 로그인 페이지
+     */
+    @GetMapping("/login")
+    public String loginPage() {
+        return "member/login";
+    }
+
+    /**
+     * 로그인 처리
+     */
+    @PostMapping("/login")
+    public String login(@RequestParam String email, @RequestParam String password,
+            HttpSession session, Model model) {
+        try {
+            Member member = memberService.login(email, password);
+
+            // 세션에 회원 정보 저장
+            session.setAttribute("memberId", member.getId());
+            session.setAttribute("memberName", member.getUsername());
+            session.setAttribute("memberEmail", member.getEmail());
+
+            log.info("로그인 성공: {}", member.getEmail());
+
+            return "redirect:/";
+        } catch (Exception e) {
+            model.addAttribute("error", e.getMessage());
+            return "member/login";
+        }
+    }
+
+    /**
+     * 회원가입 페이지
+     */
+    @GetMapping("/signup")
+    public String signupPage() {
+        return "member/signup";
+    }
+
+    /**
+     * 회원가입 처리
+     */
+    @PostMapping("/signup")
+    public String signup(@RequestParam String username, @RequestParam String email,
+            @RequestParam String password, Model model) {
+        try {
+            memberService.signup(username, email, password);
+            log.info("회원가입 성공: {}", email);
+
+            return "redirect:/login";
+        } catch (Exception e) {
+            model.addAttribute("error", e.getMessage());
+            return "member/signup";
+        }
+    }
+
+    /**
+     * 로그아웃
+     */
+    @GetMapping("/logout")
+    public String logout(HttpSession session) {
+        session.invalidate();
+        log.info("로그아웃 성공");
+        return "redirect:/login";
+    }
+}

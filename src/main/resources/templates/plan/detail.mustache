@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{plan.title}} - Oathkeeper</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 24px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .user-info {
+            color: white;
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .plan-detail {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .plan-detail h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .detail-row {
+            display: flex;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            width: 120px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            flex: 1;
+            color: #333;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-planning {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-confirmed {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+
+        .delete-btn {
+            background: #f44336;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔐 Oathkeeper</h1>
+        <div class="header-right">
+            <span class="user-info">{{memberName}}님</span>
+            <a href="/logout" class="logout-btn">로그아웃</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <a href="/groups/{{plan.group.id}}" class="back-btn">← 그룹으로 돌아가기</a>
+
+        <div class="plan-detail">
+            <h2>📅 {{plan.title}}</h2>
+
+            <div class="detail-row">
+                <div class="detail-label">상태</div>
+                <div class="detail-value">
+                    <span class="status-badge status-{{plan.status}}">{{plan.status}}</span>
+                </div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">일시</div>
+                <div class="detail-value">{{plan.planDatetime}}</div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">장소</div>
+                <div class="detail-value">{{plan.placeName}}</div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-label">생성자</div>
+                <div class="detail-value">{{plan.creatorMember.username}}</div>
+            </div>
+
+            <div class="button-group">
+                <form method="post" action="/plans/{{plan.id}}/delete" style="flex: 1;">
+                    <button type="submit" class="delete-btn" onclick="return confirm('정말 삭제하시겠습니까?')">
+                        🗑️ 약속 삭제
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
