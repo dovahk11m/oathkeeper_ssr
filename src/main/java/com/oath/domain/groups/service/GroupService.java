@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.oath.common.exception.Exception404;
 import com.oath.domain.groups.Group;
+import com.oath.domain.groups.GroupMember;
+import com.oath.domain.groups.repository.GroupMemberRepository;
 import com.oath.domain.groups.repository.GroupRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 @Transactional
 public class GroupService {
     private final GroupRepository groupRepository;
+    private final GroupMemberRepository groupMemberRepository;
 
     /**
      * 그룹 생성
@@ -42,5 +45,13 @@ public class GroupService {
     public Group getGroup(Long groupId) {
         return groupRepository.findById(groupId)
                 .orElseThrow(() -> new Exception404("그룹을 찾을 수 없습니다."));
+    }
+
+    /**
+     * 그룹 멤버 목록 조회
+     */
+    @Transactional(readOnly = true)
+    public List<GroupMember> getGroupMembers(Long groupId) {
+        return groupMemberRepository.findByGroupId(groupId);
     }
 }

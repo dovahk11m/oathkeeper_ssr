@@ -175,6 +175,52 @@
             text-decoration: none;
             margin-bottom: 20px;
         }
+
+        .members-section {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .members-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .member-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .member-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .member-name {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .member-rank {
+            color: rgba(255,255,255,0.9);
+            font-size: 14px;
+            padding: 4px 12px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: inline-block;
+        }
     </style>
 </head>
 <body>
@@ -219,6 +265,18 @@
             <p>새 약속을 만들어 시작하세요!</p>
         </div>
         {{/plans}}
+
+        <div class="members-section">
+            <h3>👥 그룹 멤버 ({{groupMembers.size}}명)</h3>
+            <div class="members-grid">
+                {{#groupMembers}}
+                <div class="member-card">
+                    <div class="member-name">{{member.username}}</div>
+                    <div class="member-rank">{{member.oathkeeperRank}}</div>
+                </div>
+                {{/groupMembers}}
+            </div>
+        </div>
     </div>
 </body>
 </html>

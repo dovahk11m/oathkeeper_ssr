@@ -1,4 +1,4 @@
-package com.oath.common.util;
+package com.oath.common;
 
 import com.oath.common.exception.Exception400;
 
