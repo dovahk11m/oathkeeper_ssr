@@ -1,6 +1,7 @@
 package com.oath.web.controller;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -8,6 +9,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import com.oath.common.SessionUser;
+import com.oath.domain.plan.domain.Participant;
 import com.oath.domain.plan.domain.Plan;
 import com.oath.domain.plan.service.PlanService;
 import jakarta.servlet.http.HttpSession;
@@ -25,13 +28,13 @@ public class PlanViewController {
      */
     @GetMapping("/groups/{groupId}/plans/new")
     public String planCreatePage(@PathVariable Long groupId, HttpSession session, Model model) {
-        Long memberId = (Long) session.getAttribute("memberId");
-        if (memberId == null) {
+        SessionUser sessionUser = (SessionUser) session.getAttribute("sessionUser");
+        if (sessionUser == null) {
             return "redirect:/login";
         }
 
         model.addAttribute("groupId", groupId);
-        model.addAttribute("memberName", session.getAttribute("memberName"));
+        model.addAttribute("memberName", sessionUser.getName());
         return "plan/create";
     }
 
@@ -43,13 +46,14 @@ public class PlanViewController {
             @RequestParam @DateTimeFormat(
                     pattern = "yyyy-MM-dd'T'HH:mm") LocalDateTime planDatetime,
             @RequestParam(required = false) String placeName, HttpSession session, Model model) {
-        Long memberId = (Long) session.getAttribute("memberId");
-        if (memberId == null) {
+        SessionUser sessionUser = (SessionUser) session.getAttribute("sessionUser");
+        if (sessionUser == null) {
             return "redirect:/login";
         }
 
         try {
-            Plan plan = planService.createPlan(groupId, memberId, title, planDatetime, placeName);
+            Plan plan = planService.createPlan(groupId, sessionUser.getId(), title, planDatetime,
+                    placeName);
             log.info("약속 생성 성공: {}", plan.getTitle());
             return "redirect:/plans/" + plan.getId();
         } catch (Exception e) {
@@ -64,14 +68,17 @@ public class PlanViewController {
      */
     @GetMapping("/plans/{planId}")
     public String planDetail(@PathVariable Long planId, HttpSession session, Model model) {
-        Long memberId = (Long) session.getAttribute("memberId");
-        if (memberId == null) {
+        SessionUser sessionUser = (SessionUser) session.getAttribute("sessionUser");
+        if (sessionUser == null) {
             return "redirect:/login";
         }
 
         Plan plan = planService.getPlan(planId);
+        List<Participant> participants = planService.getParticipants(planId);
+
         model.addAttribute("plan", plan);
-        model.addAttribute("memberName", session.getAttribute("memberName"));
+        model.addAttribute("participants", participants);
+        model.addAttribute("memberName", sessionUser.getName());
 
         return "plan/detail";
     }
@@ -81,8 +88,8 @@ public class PlanViewController {
      */
     @PostMapping("/plans/{planId}/delete")
     public String deletePlan(@PathVariable Long planId, HttpSession session) {
-        Long memberId = (Long) session.getAttribute("memberId");
-        if (memberId == null) {
+        SessionUser sessionUser = (SessionUser) session.getAttribute("sessionUser");
+        if (sessionUser == null) {
             return "redirect:/login";
         }
 

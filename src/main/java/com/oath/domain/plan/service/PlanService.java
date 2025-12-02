@@ -10,7 +10,9 @@ import com.oath.domain.groups.repository.GroupRepository;
 import com.oath.domain.members.domain.Member;
 import com.oath.domain.members.repository.MemberRepository;
 import com.oath.domain.plan.Status;
+import com.oath.domain.plan.domain.Participant;
 import com.oath.domain.plan.domain.Plan;
+import com.oath.domain.plan.repository.ParticipantRepository;
 import com.oath.domain.plan.repository.PlanJpaRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +25,7 @@ public class PlanService {
     private final PlanJpaRepository planRepository;
     private final GroupRepository groupRepository;
     private final MemberRepository memberRepository;
+    private final ParticipantRepository participantRepository;
 
     /**
      * 약속 생성
@@ -56,6 +59,14 @@ public class PlanService {
     public Plan getPlan(Long planId) {
         return planRepository.findById(planId)
                 .orElseThrow(() -> new Exception404("약속을 찾을 수 없습니다."));
+    }
+
+    /**
+     * 약속 참가자 목록 조회
+     */
+    @Transactional(readOnly = true)
+    public List<Participant> getParticipants(Long planId) {
+        return participantRepository.findByPlanId(planId);
     }
 
     /**

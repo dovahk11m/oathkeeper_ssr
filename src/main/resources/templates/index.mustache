@@ -134,10 +134,12 @@
                 <p>그룹을 만들고 관리하세요</p>
             </div>
 
+            {{#isAdmin}}
             <div class="feature-card" onclick="location.href='/admin'" style="cursor: pointer;">
                 <h3>⚙️ 관리자</h3>
                 <p>관리자 대시보드 (ADMIN 전용)</p>
             </div>
+            {{/isAdmin}}
 
             <div class="feature-card">
                 <h3>🚀 완료!</h3>

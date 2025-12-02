@@ -5,10 +5,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import com.oath.common.SessionUser;
 import com.oath.domain.groups.Group;
 import com.oath.domain.groups.service.GroupService;
 import com.oath.domain.members.domain.Member;
-import com.oath.domain.members.domain.Role;
 import com.oath.domain.members.repository.MemberRepository;
 import com.oath.domain.plan.service.PlanService;
 import jakarta.servlet.http.HttpSession;
@@ -29,7 +29,8 @@ public class AdminViewController {
      */
     @GetMapping
     public String adminDashboard(HttpSession session, Model model) {
-        if (!isAdmin(session)) {
+        SessionUser sessionUser = (SessionUser) session.getAttribute("sessionUser");
+        if (sessionUser == null || !sessionUser.isAdmin()) {
             return "redirect:/login";
         }
 
@@ -44,7 +45,7 @@ public class AdminViewController {
         model.addAttribute("totalMembers", totalMembers);
         model.addAttribute("totalGroups", totalGroups);
         model.addAttribute("totalPlans", totalPlans);
-        model.addAttribute("memberName", session.getAttribute("memberName"));
+        model.addAttribute("memberName", sessionUser.getName());
 
         return "admin/dashboard";
     }
@@ -54,27 +55,15 @@ public class AdminViewController {
      */
     @GetMapping("/members")
     public String memberList(HttpSession session, Model model) {
-        if (!isAdmin(session)) {
+        SessionUser sessionUser = (SessionUser) session.getAttribute("sessionUser");
+        if (sessionUser == null || !sessionUser.isAdmin()) {
             return "redirect:/login";
         }
 
         List<Member> members = memberRepository.findAll();
         model.addAttribute("members", members);
-        model.addAttribute("memberName", session.getAttribute("memberName"));
+        model.addAttribute("memberName", sessionUser.getName());
 
         return "admin/members";
-    }
-
-    /**
-     * 관리자 권한 체크
-     */
-    private boolean isAdmin(HttpSession session) {
-        Long memberId = (Long) session.getAttribute("memberId");
-        if (memberId == null) {
-            return false;
-        }
-
-        Member member = memberRepository.findById(memberId).orElse(null);
-        return member != null && member.getRole() == Role.ADMIN;
     }
 }

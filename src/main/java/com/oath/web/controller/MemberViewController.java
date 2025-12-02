@@ -5,6 +5,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import com.oath.common.SessionUser;
 import com.oath.domain.members.domain.Member;
 import com.oath.domain.members.service.MemberService;
 import jakarta.servlet.http.HttpSession;
@@ -34,10 +35,10 @@ public class MemberViewController {
         try {
             Member member = memberService.login(email, password);
 
-            // 세션에 회원 정보 저장
-            session.setAttribute("memberId", member.getId());
-            session.setAttribute("memberName", member.getUsername());
-            session.setAttribute("memberEmail", member.getEmail());
+            // SessionUser 객체 생성 및 세션에 저장
+            SessionUser sessionUser = new SessionUser(member.getId(), member.getUsername(),
+                    member.getEmail(), member.getRole().name());
+            session.setAttribute("sessionUser", sessionUser);
 
             log.info("로그인 성공: {}", member.getEmail());
 

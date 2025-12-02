@@ -18,18 +18,20 @@ spring:
   # JPA
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: create
     show-sql: true
     properties:
       hibernate:
         format_sql: true
         dialect: org.hibernate.dialect.H2Dialect
+    defer-datasource-initialization: true
 
   # Mustache
   mustache:
     suffix: .mustache
     cache: false
-    check-template-location: true
+    check-template-location: false
+    prefix: classpath:/templates/
 
 server:
   port: 8080

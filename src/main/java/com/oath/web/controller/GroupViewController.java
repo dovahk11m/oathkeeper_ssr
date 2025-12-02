@@ -7,7 +7,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import com.oath.common.SessionUser;
 import com.oath.domain.groups.Group;
+import com.oath.domain.groups.GroupMember;
 import com.oath.domain.groups.service.GroupService;
 import com.oath.domain.plan.domain.Plan;
 import com.oath.domain.plan.service.PlanService;
@@ -27,14 +29,14 @@ public class GroupViewController {
      */
     @GetMapping("/groups")
     public String groupList(HttpSession session, Model model) {
-        Long memberId = (Long) session.getAttribute("memberId");
-        if (memberId == null) {
+        SessionUser sessionUser = (SessionUser) session.getAttribute("sessionUser");
+        if (sessionUser == null) {
             return "redirect:/login";
         }
 
         List<Group> groups = groupService.getAllGroups();
         model.addAttribute("groups", groups);
-        model.addAttribute("memberName", session.getAttribute("memberName"));
+        model.addAttribute("memberName", sessionUser.getName());
 
         return "group/list";
     }
@@ -44,12 +46,12 @@ public class GroupViewController {
      */
     @GetMapping("/groups/new")
     public String groupCreatePage(HttpSession session, Model model) {
-        Long memberId = (Long) session.getAttribute("memberId");
-        if (memberId == null) {
+        SessionUser sessionUser = (SessionUser) session.getAttribute("sessionUser");
+        if (sessionUser == null) {
             return "redirect:/login";
         }
 
-        model.addAttribute("memberName", session.getAttribute("memberName"));
+        model.addAttribute("memberName", sessionUser.getName());
         return "group/create";
     }
 
@@ -59,8 +61,8 @@ public class GroupViewController {
     @PostMapping("/groups")
     public String createGroup(@RequestParam String name,
             @RequestParam(required = false) String description, HttpSession session, Model model) {
-        Long memberId = (Long) session.getAttribute("memberId");
-        if (memberId == null) {
+        SessionUser sessionUser = (SessionUser) session.getAttribute("sessionUser");
+        if (sessionUser == null) {
             return "redirect:/login";
         }
 
@@ -79,17 +81,19 @@ public class GroupViewController {
      */
     @GetMapping("/groups/{groupId}")
     public String groupDetail(@PathVariable Long groupId, HttpSession session, Model model) {
-        Long memberId = (Long) session.getAttribute("memberId");
-        if (memberId == null) {
+        SessionUser sessionUser = (SessionUser) session.getAttribute("sessionUser");
+        if (sessionUser == null) {
             return "redirect:/login";
         }
 
         Group group = groupService.getGroup(groupId);
         List<Plan> plans = planService.getPlansByGroup(groupId);
+        List<GroupMember> groupMembers = groupService.getGroupMembers(groupId);
 
         model.addAttribute("group", group);
         model.addAttribute("plans", plans);
-        model.addAttribute("memberName", session.getAttribute("memberName"));
+        model.addAttribute("groupMembers", groupMembers);
+        model.addAttribute("memberName", sessionUser.getName());
 
         return "group/detail";
     }
