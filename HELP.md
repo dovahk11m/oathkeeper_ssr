@@ -15,11 +15,11 @@ http://localhost:8080
 ```
 
 ### 3단계: 로그인
-
+```
 | 계정   | 이메일         | 비밀번호 |
 | ------ | -------------- | -------- |
-| 관리자 | admin@oath.com | 1234     |
-| 사용자 | user1@oath.com | 1234     |
+| 관리자 | <admin@oath.com> | 1234     |
+| 사용자 | <user1@oath.com> | 1234     |
 
 ---
 
@@ -27,14 +27,14 @@ http://localhost:8080
 
 ### 웹 페이지
 
-- **홈**: http://localhost:8080
-- **로그인**: http://localhost:8080/login
-- **그룹 목록**: http://localhost:8080/groups
-- **관리자**: http://localhost:8080/admin
+- **홈**: <http://localhost:8080>
+- **로그인**: <http://localhost:8080/login>
+- **그룹 목록**: <http://localhost:8080/groups>
+- **관리자**: <http://localhost:8080/admin>
 
 ### 개발 도구
 
-- **H2 콘솔**: http://localhost:8080/h2-console
+- **H2 콘솔**: <http://localhost:8080/h2-console>
   - JDBC URL: `jdbc:h2:mem:testdb`
   - Username: `sa`
   - Password: (비어있음)
@@ -171,5 +171,3 @@ src/
 3. **docs/** 디렉토리의 문제 해결 가이드 참고
 
 ---
-
-**Happy Coding! 🎉**

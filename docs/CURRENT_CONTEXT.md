@@ -1,131 +1,172 @@
-# Oathkeeper SSR - 현재 프로젝트 컨텍스트
+# Oathkeeper SSR - 프로젝트 가이드
 
-**최종 업데이트**: 2025-12-02 10:50
+**최종 업데이트**: 2025-12-03 14:48
 
 ---
 
-## 📌 프로젝트 현황
-
-### 기본 정보
+## 📌 프로젝트 개요
 
 - **프로젝트명**: Oathkeeper SSR
-- **버전**: 1.0.0 (데모)
-- **목적**: 제출용 Server-Side Rendering 데모
+- **목적**: Server-Side Rendering 방식의 약속 관리 웹 애플리케이션 데모
 - **상태**: ✅ 개발 완료, 테스트 가능
 
 ### 기술 스택
 
 - **Backend**: Spring Boot 3.4.10 + Java 21
-- **Template**: Mustache
+- **Template**: Mustache (SSR)
 - **Database**: H2 (in-memory)
 - **Build**: Gradle 8.x
-
----
-
-## 🎯 현재 상태
-
-### ✅ 완료된 작업
-
-#### 1. 빌드 에러 해결 (2025-12-02)
-
-- **문제**: `StompInterceptor` 관련 `BeanDefinitionStoreException`
-- **원인**: IDE 및 Gradle 캐시에 이전 클래스 정보 잔존
-- **해결**: 모든 캐시 디렉토리 삭제 후 완전 재빌드
-- **문서**: `docs/1202_StompInterceptor_빌드에러_해결.md`
-
-#### 2. 초기 데이터 생성 (2025-12-02)
-
-- **파일**: `src/main/resources/data.sql`
-- **내용**: 회원 5명, 그룹 3개, 약속 5개, 참가자 13개
-- **문서**: `docs/1202_data.sql_설명.md`
-
-#### 3. Enum 값 수정 (2025-12-02)
-
-- **문제**: `OathkeeperRank` Enum 값 불일치
-- **해결**: `PLATINUM/GOLD/SILVER/BRONZE` → `NOBLE/SERF`
-- **영향**: `data.sql` 수정 완료
-
-#### 4. Mustache 설정 최적화 (2025-12-02)
-
-- **변경**: `check-template-location: false` 설정
-- **추가**: `prefix: classpath:/templates/` 명시
-- **결과**: 경고 메시지 제거
-
-#### 5. 문서화 완료 (2025-12-02)
-
-- **README.md**: 전체 프로젝트 개요 및 가이드
-- **HELP.md**: 빠른 시작 가이드
-- **CURRENT_CONTEXT.md**: 이 문서
+- **인증**: HttpSession + SessionUser DTO
 
 ---
 
 ## 🗂️ 프로젝트 구조
 
-### 핵심 디렉토리
-
 ```
 oathkeeper_ssr/
 ├── src/main/java/com/oath/
-│   ├── OathApplication.java           # ✅ 메인 애플리케이션
-│   ├── common/                         # ✅ 공통 유틸리티
-│   ├── domain/                         # ✅ 도메인 계층
-│   │   ├── members/                    # ✅ 회원 도메인
-│   │   ├── groups/                     # ✅ 그룹 도메인
-│   │   └── plan/                       # ✅ 약속 도메인
-│   └── web/controller/                 # ✅ 웹 컨트롤러
-│       ├── MemberViewController.java   # ✅ 회원 관리
-│       ├── GroupViewController.java    # ✅ 그룹 관리
-│       ├── PlanViewController.java     # ✅ 약속 관리
-│       └── AdminViewController.java    # ✅ 관리자 기능
+│   ├── OathApplication.java              # 메인 애플리케이션
+│   │
+│   ├── common/
+│   │   ├── SessionUser.java              # 세션 사용자 DTO (isAdmin() 메서드 제공)
+│   │   └── exception/                    # 커스텀 예외
+│   │
+│   ├── domain/
+│   │   ├── members/                      # 회원 도메인
+│   │   │   ├── domain/Member.java        # 회원 엔티티 (NOBLE/SERF 등급)
+│   │   │   ├── repository/               # JPA Repository
+│   │   │   └── service/MemberService.java
+│   │   │
+│   │   ├── groups/                       # 그룹 도메인
+│   │   │   ├── Group.java                # 그룹 엔티티
+│   │   │   ├── GroupMember.java          # 그룹-멤버 관계
+│   │   │   ├── repository/
+│   │   │   │   ├── GroupRepository.java
+│   │   │   │   └── GroupMemberRepository.java
+│   │   │   └── service/GroupService.java # getGroupMembers() 제공
+│   │   │
+│   │   └── plan/                         # 약속 도메인
+│   │       ├── domain/
+│   │       │   ├── Plan.java             # 약속 엔티티 (PLANNING/PROGRESS/COMPLETED 등)
+│   │       │   └── Participant.java      # 약속 참가자
+│   │       ├── repository/
+│   │       │   ├── PlanJpaRepository.java
+│   │       │   └── ParticipantRepository.java
+│   │       └── service/PlanService.java  # getParticipants() 제공
+│   │
+│   └── web/controller/
+│       ├── HomeController.java           # 홈 (관리자 패널 조건부 표시)
+│       ├── MemberViewController.java     # 회원가입/로그인 (SessionUser 생성)
+│       ├── GroupViewController.java      # 그룹 CRUD + 멤버 표시
+│       ├── PlanViewController.java       # 약속 CRUD + 참가자 표시
+│       └── AdminViewController.java      # 관리자 대시보드 (권한 체크)
 │
 ├── src/main/resources/
-│   ├── application.yml                 # ✅ 설정 파일
-│   ├── data.sql                        # ✅ 초기 데이터
-│   └── templates/                      # ✅ Mustache 템플릿
-│       ├── index.mustache
+│   ├── application.yml                   # 설정 (H2, Mustache, Session)
+│   ├── data.sql                          # 초기 데이터 (10명, 3그룹, 5약속)
+│   │                                     # ⚠️ 마지막에 시퀀스 리셋 SQL 포함
+│   └── templates/                        # Mustache 템플릿
+│       ├── README.md                     # 템플릿 구조 설명
+│       ├── index.mustache                # 홈 ({{#isAdmin}} 조건부)
 │       ├── member/
+│       │   ├── login.mustache            # 로그인
+│       │   └── signup.mustache           # 회원가입
 │       ├── group/
+│       │   ├── list.mustache             # 그룹 목록
+│       │   ├── create.mustache           # 그룹 생성
+│       │   └── detail.mustache           # 그룹 상세 + 멤버 목록
 │       ├── plan/
+│       │   ├── create.mustache           # 약속 생성
+│       │   └── detail.mustache           # 약속 상세 + 참가자 목록
 │       └── admin/
+│           ├── dashboard.mustache        # 관리자 대시보드
+│           └── members.mustache          # 회원 목록
 │
-└── docs/                               # ✅ 문서
-    ├── CURRENT_CONTEXT.md             # ✅ 이 문서
-    ├── 1202_StompInterceptor_빌드에러_해결.md
-    ├── 1202_data.sql_설명.md
-    ├── ssr_전환_완료보고서.md
+└── docs/
+    ├── CURRENT_CONTEXT.md                # 이 문서
+    ├── README.md                         # 프로젝트 개요
+    ├── HELP.md                           # 빠른 시작 가이드
     └── 발표자료/
+        ├── 기획안.md                     # 전체 비전 + SSR 데모 구현 현황
+        ├── ERD_dbdiagram.txt             # 데이터베이스 ERD
+        └── 프레젠테이션.md
 ```
 
 ---
 
-## 🔑 주요 설정
+## 🎯 핵심 기능
 
-### application.yml
+### 1. 회원 관리 (`MemberViewController`)
 
-```yaml
-spring:
-  datasource:
-    url: jdbc:h2:mem:testdb # H2 인메모리 DB
-    username: sa
-    password:
+| 기능          | URL            | 설명                          |
+| ------------- | -------------- | ----------------------------- |
+| 로그인        | `GET /login`   | 로그인 페이지                 |
+| 로그인 처리   | `POST /login`  | SessionUser 생성 및 세션 저장 |
+| 회원가입      | `GET /signup`  | 회원가입 페이지               |
+| 회원가입 처리 | `POST /signup` | 신규 회원 등록                |
+| 로그아웃      | `GET /logout`  | 세션 무효화                   |
 
-  jpa:
-    hibernate:
-      ddl-auto: create # 서버 재시작 시 DB 초기화
-    defer-datasource-initialization: true # data.sql 자동 로드
+### 2. 그룹 관리 (`GroupViewController`)
 
-  mustache:
-    suffix: .mustache
-    cache: false # 개발 시 캐시 비활성화
-    check-template-location: false # 경고 메시지 제거
-    prefix: classpath:/templates/
+| 기능             | URL                | 설명                                  |
+| ---------------- | ------------------ | ------------------------------------- |
+| 그룹 목록        | `GET /groups`      | 전체 그룹 목록                        |
+| 그룹 생성 페이지 | `GET /groups/new`  | 그룹 생성 폼                          |
+| 그룹 생성        | `POST /groups`     | 신규 그룹 등록                        |
+| 그룹 상세        | `GET /groups/{id}` | 그룹 정보 + **멤버 목록** + 약속 목록 |
 
-server:
-  port: 8080
-  servlet:
-    session:
-      timeout: 30m # 세션 타임아웃 30분
+**특징**: 그룹 상세 페이지에서 `GroupService.getGroupMembers()`로 멤버 목록 조회 및 표시
+
+### 3. 약속 관리 (`PlanViewController`)
+
+| 기능             | URL                               | 설명                        |
+| ---------------- | --------------------------------- | --------------------------- |
+| 약속 생성 페이지 | `GET /groups/{groupId}/plans/new` | 약속 생성 폼                |
+| 약속 생성        | `POST /groups/{groupId}/plans`    | 신규 약속 등록              |
+| 약속 상세        | `GET /plans/{id}`                 | 약속 정보 + **참가자 목록** |
+| 약속 삭제        | `POST /plans/{id}/delete`         | 약속 삭제                   |
+
+**특징**: 약속 상세 페이지에서 `PlanService.getParticipants()`로 참가자 목록 조회 및 표시
+
+### 4. 관리자 기능 (`AdminViewController`)
+
+| 기능            | URL                  | 설명                                   |
+| --------------- | -------------------- | -------------------------------------- |
+| 관리자 대시보드 | `GET /admin`         | 통계 정보 (SessionUser.isAdmin() 체크) |
+| 회원 목록       | `GET /admin/members` | 전체 회원 목록                         |
+
+**특징**: 홈 페이지(`index.mustache`)에서 `{{#isAdmin}}` 조건부로 관리자 패널 표시
+
+---
+
+## 🔑 주요 설계
+
+### SessionUser DTO (`com.oath.common.SessionUser`)
+
+```java
+public class SessionUser {
+    private Long id;
+    private String name;
+    private String email;
+    private String role;  // "ADMIN" or "USER"
+
+    public boolean isAdmin() { return "ADMIN".equals(role); }
+    public boolean isUser() { return "USER".equals(role); }
+}
 ```
+
+**사용 위치**: 모든 컨트롤러에서 세션 사용자 정보 조회 시 사용
+
+### 데이터베이스 테이블
+
+| 테이블                 | 설명           | 주요 필드                                                                 |
+| ---------------------- | -------------- | ------------------------------------------------------------------------- |
+| `members_tb`           | 회원           | id, username, email, role(USER/ADMIN), oathkeeperRank(NOBLE/SERF)         |
+| `group_tb`             | 그룹           | id, name, description                                                     |
+| `group_member_tb`      | 그룹-멤버 관계 | id, group_id, member_id, joined_at                                        |
+| `plan_tb`              | 약속           | id, title, plan_datetime, status(PLANNING/PROGRESS/COMPLETED), place_name |
+| `plan_participants_tb` | 약속 참가자    | id, plan_id, member_id, participant_status, movement_status               |
+| `plan_status_logs_tb`  | 약속 상태 로그 | id, plan_id, previous_status, new_status, changed_at                      |
 
 ---
 
@@ -135,33 +176,23 @@ server:
 
 - **이메일**: admin@oath.com
 - **비밀번호**: 1234
-- **등급**: NOBLE
-- **권한**: 관리자 대시보드 접근
+- **권한**: 관리자 대시보드 접근, 관리자 패널 표시
 
-### 일반 사용자
+### 일반 사용자 (10명)
 
-| 이름   | 이메일         | 비밀번호 | 등급  | 프리미엄 |
-| ------ | -------------- | -------- | ----- | -------- |
-| 김철수 | user1@oath.com | 1234     | NOBLE | ❌       |
-| 이영희 | user2@oath.com | 1234     | SERF  | ❌       |
-| 박민수 | user3@oath.com | 1234     | SERF  | ❌       |
-| 정수진 | user4@oath.com | 1234     | NOBLE | ✅       |
+| 이메일          | 이름   | 등급  | 프리미엄 |
+| --------------- | ------ | ----- | -------- |
+| user1@oath.com  | 김철수 | NOBLE | ❌       |
+| user2@oath.com  | 이영희 | SERF  | ❌       |
+| user3@oath.com  | 박민수 | SERF  | ❌       |
+| user4@oath.com  | 정수진 | NOBLE | ✅       |
+| user6@oath.com  | 강민지 | SERF  | ❌       |
+| user7@oath.com  | 최지훈 | NOBLE | ❌       |
+| user8@oath.com  | 윤서연 | SERF  | ❌       |
+| user9@oath.com  | 장동건 | NOBLE | ✅       |
+| user10@oath.com | 한소희 | SERF  | ❌       |
 
----
-
-## 📊 초기 데이터
-
-### 그룹 (3개)
-
-1. **회사 동료들**: 김철수, 이영희, 박민수
-2. **대학 친구들**: 김철수, 정수진
-3. **운동 모임**: 이영희, 박민수, 정수진
-
-### 약속 (5개)
-
-- **완료**: 팀 회식, 동창회, 주말 등산
-- **진행중**: 프로젝트 회의
-- **예정**: 송년회
+**비밀번호**: 모두 `1234`
 
 ---
 
@@ -183,126 +214,48 @@ server:
 | 관리자    | http://localhost:8080/admin      |
 | H2 콘솔   | http://localhost:8080/h2-console |
 
+**H2 콘솔 접속 정보**:
+
+- JDBC URL: `jdbc:h2:mem:testdb`
+- Username: `sa`
+- Password: (비어있음)
+
 ---
 
-## ⚠️ 알려진 이슈
+## ⚠️ 중요 사항
 
-### 1. 빌드 캐시 문제
+### 1. data.sql 시퀀스 리셋
 
-**증상**: `BeanDefinitionStoreException` 발생
-**해결**:
+`data.sql` 마지막에 시퀀스 리셋 SQL이 포함되어 있어 **Primary Key 중복 오류**가 발생하지 않습니다:
 
-```powershell
-Remove-Item -Recurse -Force .gradle, .idea, bin, out, build
-./gradlew clean build --refresh-dependencies
+```sql
+ALTER TABLE members_tb ALTER COLUMN id RESTART WITH 11;
+ALTER TABLE group_tb ALTER COLUMN id RESTART WITH 4;
+ALTER TABLE group_member_tb ALTER COLUMN id RESTART WITH 14;
+ALTER TABLE plan_tb ALTER COLUMN id RESTART WITH 6;
+ALTER TABLE plan_participants_tb ALTER COLUMN id RESTART WITH 14;
 ```
 
-### 2. Enum 값 불일치
+### 2. Enum 값
 
-**증상**: `Value not permitted for column` 에러
-**해결**: `data.sql`에서 Enum 값을 `NOBLE` 또는 `SERF`로 수정
+- **OathkeeperRank**: `NOBLE`, `SERF`
+- **Plan.Status**: `PLANNING`, `CONFIRMED`, `PROGRESS`, `COMPLETED`, `CANCELED`
+- **Role**: `USER`, `ADMIN`
 
-### 3. 템플릿 경로 경고
+### 3. 세션 타임아웃
 
-**증상**: `Cannot find template location` 경고
-**해결**: `application.yml`에서 `check-template-location: false` 설정
-
----
-
-## 📝 작업 이력
-
-### 2025-12-02
-
-- ✅ StompInterceptor 빌드 에러 해결
-- ✅ data.sql 초기 데이터 생성
-- ✅ OathkeeperRank Enum 값 수정
-- ✅ Mustache 설정 최적화
-- ✅ README, HELP, CURRENT_CONTEXT 문서화
-
-### 2025-12-01
-
-- ✅ SSR 전환 작업 완료
-- ✅ 핵심 기능 구현 (회원/그룹/약속/관리자)
-- ✅ Mustache 템플릿 작성
-- ✅ 글래스모피즘 UI 디자인 적용
-
----
-
-## 🔮 다음 단계
-
-### 개선 사항 (우선순위 순)
-
-1. [ ] 비밀번호 암호화 (BCrypt)
-2. [ ] 약속 수정 기능
-3. [ ] 그룹 멤버 초대 기능
-4. [ ] 프로필 이미지 업로드
-5. [ ] 실시간 알림 (WebSocket)
-
-### 테스트 시나리오
-
-- [x] 회원가입/로그인
-- [x] 그룹 생성/조회
-- [x] 약속 생성/조회/삭제
-- [x] 관리자 대시보드
-- [ ] 통합 테스트 작성
+- 기본 30분 (`application.yml`에서 설정)
 
 ---
 
 ## 📚 참고 문서
 
-### 프로젝트 문서
-
 - **README.md**: 전체 프로젝트 개요
 - **HELP.md**: 빠른 시작 가이드
-- **docs/ssr*전환*완료보고서.md**: SSR 전환 완료 보고서
-- **docs/발표자료/프레젠테이션.md**: 발표 자료
-
-### 기술 문서
-
-- **docs/1202*StompInterceptor*빌드에러\_해결.md**: 빌드 에러 해결 가이드
-- **docs/1202*data.sql*설명.md**: 초기 데이터 설명
+- **templates/README.md**: 템플릿 구조 상세 설명
+- **docs/발표자료/기획안.md**: 전체 비전 + SSR 데모 구현 현황
 - **docs/발표자료/ERD_dbdiagram.txt**: 데이터베이스 ERD
 
 ---
 
-## 🎯 프로젝트 목표
-
-### 달성 완료 ✅
-
-- [x] REST API → SSR 전환
-- [x] 파일 수 74% 감소 (273개 → 70개)
-- [x] 의존성 65% 감소
-- [x] 핵심 기능 구현 (회원/그룹/약속/관리자)
-- [x] 글래스모피즘 UI 디자인
-- [x] 세션 기반 인증
-- [x] H2 인메모리 DB
-- [x] 초기 데이터 자동 로드
-- [x] 포괄적인 문서화
-
----
-
-## 💡 개발 팁
-
-### 빠른 재시작
-
-```powershell
-# Ctrl+C로 서버 중지 후
-./gradlew bootRun
-```
-
-### 데이터 확인
-
-```
-http://localhost:8080/h2-console
-JDBC URL: jdbc:h2:mem:testdb
-Username: sa
-Password: (비어있음)
-```
-
-### 로그 확인
-
-서버 콘솔에서 실시간 로그 확인 가능
-
----
-
-**이 문서는 프로젝트의 현재 상태를 반영합니다. 변경 사항이 있을 때마다 업데이트됩니다.**
+**이 문서는 프로젝트의 구조와 기능을 빠르게 파악할 수 있도록 작성되었습니다.**

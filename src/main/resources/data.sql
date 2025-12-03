@@ -188,5 +188,11 @@ INSERT INTO plan_participants_tb (
  NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, false, NULL, true);
 
 -- ========================================
--- 데이터 로딩 완료
+-- 시퀀스 리셋 (Primary Key 중복 방지)
 -- ========================================
+-- H2 데이터베이스의 AUTO_INCREMENT 시퀀스를 현재 최대값 + 1로 설정
+ALTER TABLE members_tb ALTER COLUMN id RESTART WITH 11;
+ALTER TABLE group_tb ALTER COLUMN id RESTART WITH 4;
+ALTER TABLE group_member_tb ALTER COLUMN id RESTART WITH 14;
+ALTER TABLE plan_tb ALTER COLUMN id RESTART WITH 6;
+ALTER TABLE plan_participants_tb ALTER COLUMN id RESTART WITH 14;

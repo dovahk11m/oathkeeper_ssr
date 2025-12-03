@@ -42,7 +42,12 @@ public class MemberViewController {
 
             log.info("로그인 성공: {}", member.getEmail());
 
-            return "redirect:/";
+            // 권한에 따라 다른 페이지로 리다이렉트
+            if (sessionUser.isAdmin()) {
+                return "redirect:/admin"; // 관리자 → 대시보드
+            } else {
+                return "redirect:/groups"; // 일반 사용자 → 그룹 목록
+            }
         } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
             return "member/login";
