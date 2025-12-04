@@ -9,6 +9,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.geo.Point;
 import com.oath.domain.groups.Group;
 import com.oath.domain.members.domain.Member;
+import com.oath.domain.place.Place;
 import com.oath.domain.plan.Status;
 import com.oath.domain.plan.SummaryStatus;
 import jakarta.persistence.CascadeType;
@@ -58,6 +59,12 @@ public class Plan {
     @Column(name = "status", nullable = false)
     private Status status;
 
+    // 장소 정보 (Place 엔티티 연결)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "place_id")
+    private Place place;
+
+    // 기존 장소 정보 필드 (호환성 유지)
     @Column(name = "place_name")
     private String placeName;
 
@@ -112,7 +119,7 @@ public class Plan {
 
     @Builder
     public Plan(Member creatorMember, Group group, String title, LocalDateTime planDatetime,
-            Status status, Long lateFineAmount, String placeName, Double placeLatitude,
+            Status status, Long lateFineAmount, Place place, String placeName, Double placeLatitude,
             Double placeLongitude) {
         this.creatorMember = creatorMember;
         this.group = group;
@@ -120,6 +127,7 @@ public class Plan {
         this.planDatetime = planDatetime;
         this.status = status;
         this.lateFineAmount = lateFineAmount;
+        this.place = place;
         this.placeName = placeName;
         this.placeLatitude = placeLatitude;
         this.placeLongitude = placeLongitude;

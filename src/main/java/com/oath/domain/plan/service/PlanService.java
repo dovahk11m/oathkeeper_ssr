@@ -7,8 +7,12 @@ import org.springframework.transaction.annotation.Transactional;
 import com.oath.common.exception.Exception404;
 import com.oath.domain.groups.Group;
 import com.oath.domain.groups.repository.GroupRepository;
+import com.oath.domain.groups.service.GroupService;
 import com.oath.domain.members.domain.Member;
+import com.oath.domain.members.domain.Role;
 import com.oath.domain.members.repository.MemberRepository;
+import com.oath.domain.place.Place;
+import com.oath.domain.place.repository.PlaceRepository;
 import com.oath.domain.plan.Status;
 import com.oath.domain.plan.domain.Participant;
 import com.oath.domain.plan.domain.Plan;
@@ -26,22 +30,43 @@ public class PlanService {
     private final GroupRepository groupRepository;
     private final MemberRepository memberRepository;
     private final ParticipantRepository participantRepository;
+    private final PlaceRepository placeRepository;
+    private final GroupService groupService;
 
     /**
      * 약속 생성
      */
     public Plan createPlan(Long groupId, Long creatorId, String title, LocalDateTime planDatetime,
-            String placeName) {
+            Long placeId) {
         Group group = groupRepository.findById(groupId)
                 .orElseThrow(() -> new Exception404("그룹을 찾을 수 없습니다."));
 
         Member creator = memberRepository.findById(creatorId)
                 .orElseThrow(() -> new Exception404("회원을 찾을 수 없습니다."));
 
-        Plan plan = Plan.builder().group(group).creatorMember(creator).title(title)
-                .planDatetime(planDatetime).status(Status.PLANNING).placeName(placeName).build();
+        // Place 조회 (선택 사항)
+        Place place = null;
+        String placeName = null;
+        if (placeId != null) {
+            place = placeRepository.findById(placeId)
+                    .orElseThrow(() -> new Exception404("장소를 찾을 수 없습니다."));
+            placeName = place.getName(); // 호환성을 위해 placeName도 설정
+        }
 
-        return planRepository.save(plan);
+        Plan plan = Plan.builder().group(group).creatorMember(creator).title(title)
+                .planDatetime(planDatetime).status(Status.PLANNING).place(place)
+                .placeName(placeName).build();
+
+        Plan savedPlan = planRepository.save(plan);
+
+        // 생성자를 자동으로 참가자로 추가
+        Participant participant = Participant.builder().plan(savedPlan).member(creator)
+                .participantStatus(com.oath.domain.plan.ParticipantStatus.ACCEPTED)
+                .movementStatus(com.oath.domain.plan.MovementStatus.HOME).build();
+
+        participantRepository.save(participant);
+
+        return savedPlan;
     }
 
     /**
@@ -84,5 +109,64 @@ public class PlanService {
     public void deletePlan(Long planId) {
         Plan plan = getPlan(planId);
         planRepository.delete(plan);
+    }
+
+    /**
+     * 약속에 참가자 추가 (멤버 초대)
+     */
+    public Participant addParticipant(Long planId, Long memberId) {
+        Plan plan = getPlan(planId);
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new Exception404("회원을 찾을 수 없습니다."));
+
+        // 이미 참가 중인지 확인
+        boolean alreadyParticipating = participantRepository.findByPlanId(planId).stream()
+                .anyMatch(p -> p.getMember().getId().equals(memberId));
+
+        if (alreadyParticipating) {
+            throw new IllegalStateException("이미 참가 중인 멤버입니다.");
+        }
+
+        Participant participant = Participant.builder().plan(plan).member(member)
+                .participantStatus(com.oath.domain.plan.ParticipantStatus.ACCEPTED)
+                .movementStatus(com.oath.domain.plan.MovementStatus.HOME).build();
+
+        return participantRepository.save(participant);
+    }
+
+    /**
+     * 약속에서 참가자 제거
+     */
+    public void removeParticipant(Long planId, Long participantId) {
+        Participant participant = participantRepository.findById(participantId)
+                .orElseThrow(() -> new Exception404("참가자를 찾을 수 없습니다."));
+
+        if (!participant.getPlan().getId().equals(planId)) {
+            throw new IllegalStateException("해당 약속의 참가자가 아닙니다.");
+        }
+
+        participantRepository.delete(participant);
+    }
+
+    /**
+     * 초대 가능한 멤버 목록 조회 (그룹 멤버 중 아직 참가하지 않은 USER 역할 멤버)
+     */
+    @Transactional(readOnly = true)
+    public List<Member> getAvailableMembers(Long planId) {
+        Plan plan = getPlan(planId);
+        Long groupId = plan.getGroup().getId();
+
+        // 그룹의 모든 멤버 조회 (GroupService 사용)
+        List<Member> groupMembers =
+                groupService.getGroupMembers(groupId).stream().map(gm -> gm.getMember()).toList();
+
+        // 이미 참가 중인 멤버 ID 목록
+        List<Long> participantMemberIds = participantRepository.findByPlanId(planId).stream()
+                .map(p -> p.getMember().getId()).toList();
+
+        // 그룹 멤버 중 참가하지 않고 USER 역할인 멤버만 필터링
+        return groupMembers.stream()
+                .filter(member -> !participantMemberIds.contains(member.getId()))
+                .filter(member -> Role.USER.equals(member.getRole())).toList();
     }
 }

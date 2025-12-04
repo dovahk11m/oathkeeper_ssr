@@ -47,7 +47,8 @@
         }
 
         input[type="text"],
-        input[type="datetime-local"] {
+        input[type="datetime-local"],
+        select {
             width: 100%;
             padding: 12px;
             border: 1px solid #ddd;
@@ -55,7 +56,8 @@
             font-size: 14px;
         }
 
-        input:focus {
+        input:focus,
+        select:focus {
             outline: none;
             border-color: #667eea;
         }
@@ -98,6 +100,12 @@
             margin-bottom: 20px;
             text-align: center;
         }
+
+        .place-info {
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
     </style>
 </head>
 <body>
@@ -120,8 +128,14 @@
             </div>
 
             <div class="form-group">
-                <label for="placeName">장소</label>
-                <input type="text" id="placeName" name="placeName" placeholder="약속 장소를 입력하세요 (선택사항)">
+                <label for="placeId">장소 선택</label>
+                <select id="placeId" name="placeId">
+                    <option value="">-- 장소를 선택하세요 (선택사항) --</option>
+                    {{#places}}
+                    <option value="{{id}}">{{name}}{{#address}} ({{address}}){{/address}}</option>
+                    {{/places}}
+                </select>
+                <div class="place-info">💡 장소를 선택하면 약속 상세에서 정보를 확인할 수 있습니다</div>
             </div>
 
             <div class="button-group">

@@ -267,12 +267,20 @@
         {{/plans}}
 
         <div class="members-section">
-            <h3>👥 그룹 멤버 ({{groupMembers.size}}명)</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="margin: 0;">👥 그룹 멤버 ({{groupMembers.size}}명)</h3>
+                <a href="/groups/{{group.id}}/invite" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none; font-weight: 600;">
+                    + 멤버 초대
+                </a>
+            </div>
             <div class="members-grid">
                 {{#groupMembers}}
-                <div class="member-card">
+                <div class="member-card" style="position: relative;">
                     <div class="member-name">{{member.username}}</div>
                     <div class="member-rank">{{member.oathkeeperRank}}</div>
+                    <form method="post" action="/groups/{{group.id}}/members/{{id}}/remove" style="position: absolute; top: 10px; right: 10px;">
+                        <button type="submit" onclick="return confirm('{{member.username}}님을 그룹에서 제거하시겠습니까?')" style="background: rgba(255,255,255,0.3); color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-size: 14px;">✕</button>
+                    </form>
                 </div>
                 {{/groupMembers}}
             </div>
